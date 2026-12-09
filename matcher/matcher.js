@@ -1,4 +1,9 @@
-/* DOAS Drawing Matcher (bookmark version) v1.02 | 2026-10-18 */
+/* DOAS Drawing Matcher (bookmark version) v1.03 | 2026-12-09
+ * Purpose: local fabrication drawing matching and verified DOAS checkbox selection.
+ * v1.03: BM-001 flexible suffixes/parent alarms; BM-002 single-source batches and checked-project guards;
+ * BM-003 compact live header; CMP-004 full drawing paths; CMP-005/006 remove inactive OCR and extension message.
+ * v1.02: bookmark deployment and parent/detail matching; historical extension change notes retained below.
+ */
 (()=>{
 if(location.origin!=='https://pixel-doas-system.web.app'){alert('Open DOAS and its Create RFQ dialog, then click this bookmark.');return;}
 const host=window;
@@ -6,10 +11,11 @@ if(host.__doasBookmarkWindow&&!host.__doasBookmarkWindow.closed){host.__doasBook
 const ui=host.__doasBookmarkPendingWindow&&!host.__doasBookmarkPendingWindow.closed?host.__doasBookmarkPendingWindow:window.open('about:blank','DOAS_Drawing_Matcher_Bookmark','width=540,height=900,resizable=yes,scrollbars=yes');
 if(!ui){alert('Allow pop-ups for DOAS, then click the bookmark again.');return;}
 host.__doasBookmarkWindow=ui;
-ui.document.open();ui.document.write("<!doctype html>\n<!-- DOAS Drawing Matcher | v1.02 | 2026-10-18 | Codex\nPurpose: Local drawing review workspace. Change log: v1.02 - Initial release;\nv1.01 - Add explicit line-difference decision panel;\nv1.02 - Auto-start and confirm only when a project or line number differs;\nv1.03 - Remove the pasted folder path; choosing a folder or files is the supported route;\nv1.04 - Narrow two-column workspace that fits a quarter of a 1920px screen; visible error\nstate; the two BOM buttons are retry-only;\nv1.05 - Reading screenshots runs the same chain as reading a folder, so the extracted list is\nused directly; \"Rebuild matching report\" is renamed \"Build matching report\";\nv1.07 - Add the screenshot findings block: lines that look like drawing numbers but could not be\nread are listed separately from harmless page text, and must be corrected or excluded before\nthe list can be selected;\nv1.08 - The second findings button now says \"I have checked the flagged lines\", because that is the\nconfirmation being asked for; confirming re-runs the match;\nv1.09 - The prefix now reaches the screenshot line detector, so a bare four-digit line is reported\nas a lost drawing number instead of page text; and the findings are cleared only after a fresh\nextraction succeeds, so a failed read cannot leave an incomplete list selectable;\nv2.00 - Project/line group approval replaces the per-drawing Confirm / Skip panel: the reference list\nis grouped by source project/line with its drawing count, and each group is approved, excluded or\nundone once. The permitted DOAS target is taken from the page, verified against the BOM rows.\nv2.01 - The permitted DOAS target is trusted only when it comes from a labelled project field or from\nunanimous BOM rows: a project number found loose in the dialog is no longer evidence, and a label\ncarrying two different values blocks as ambiguous instead of taking the first. Interface unchanged.\nv2.02 - The workspace is decluttered. The group panel is reduced to a heading, a one-line count, one\nrow per group (title, state, actions, a \"View drawings\" disclosure) and a single closing note, instead\nof repeating the same explanation three times. The stat row, the DOAS read line, the issue list and the\nselection log move into a \"Details\" disclosure, and \"How the BOM is read\" nests inside it. The two\nretry buttons become one Refresh button. The approval checkbox and the Select button appear only when\nmanual review is actually required.\nv2.03 - The reason a run cannot select is now shown in the pane, not only inside Details. A new\n\"Selection blocked\" block sits under the status line and names each blocker in one short line, for\nexample \"1 drawing missing — 2312_B\", so the missing drawing can be looked up in DOAS without opening\nanything. The issue list stays in Details as the full technical record. The status line points at the\nblock instead of at a list the user could not see. The reference list now holds identifiers only —\nthe description is never compared (superseded in v3.00: it is now retained and compared) — and the\ndescription and original filename are shown under\n\"View drawings\" and in the report's path column instead.\nv2.04 - The count row comes back, and it is now the first check. Reference / PDF matches / BOM matches /\nSelected / Issues sit in the pane again, outside Details, with one line beneath them that compares the\nquantities and says whether they agree. \"Selected\" is the count DOAS itself confirmed — never the number\nthat merely matched — so it stays \"—\" until the bridge has verified the live table, and the row is\nre-rendered from that verified figure. Choosing a folder now reports how many files it holds and how\nmany of them are PDFs, because other file types are not counted and must not disappear silently.\nDuplicate PDFs, PDFs that are not drawing numbers and unrecognized filenames are named rather than\ndropped.\nv2.05 - The two counts the user was counting by eye are now printed where the list is. The folder\npicker shows the PDF count in parentheses beside the browser's own file count — \"33 files (17 .pdf)\" —\nso the number that matters is on the label, not one line down. The Reference list heading carries the\nnumber of items in the box — \"Reference list (17)\" — and follows every change to the list, whether it\ncame from a folder, a screenshot or typing. Because the folder label now states the PDF count, the line\nunder it no longer repeats it: it reports only the files that were left out and starts the run.\nv3.00 - The whole filename is validated before it is shortened, and the description is compared\n(PROJECT_REQUIREMENTS R3.1, R3.2, R4.1-R4.7, R5.1). A filename that carries two drawing identifiers, or\na second shortened value, is refused and blocks instead of being shortened to the first drawing. The\ndescription after the identifier is kept, compared with the description read from the verified DOAS\ndescription column, and recorded; a different, missing or unreadable description blocks and both texts\nare shown. Ten quantities are tallied in the pane under the count row and in the audit, with invalid and\nduplicate PDFs kept inside \"PDFs found\".\nv3.01 - The confirmed live DOAS selector is exactly one same-row `td.col-description`. Header and\nnumeric-position discovery are removed. Zero or multiple cells are unreadable; blank or em-dash text\nis missing. Both conditions block before any checkbox click.\nv1.02 - Show the verified compatible browser, Microsoft Edge, directly above the workspace title. -->\n<html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>DOAS Drawing Matcher v1.02</title><style>/* DOAS Drawing Matcher | v3.02 | 2026-10-18 | Codex\nPurpose: Compact two-column workspace sized for a quarter of a 1920px screen.\nChange log: v1.02 - Initial release;\nv1.04 - Narrow single-pane layout, capped at 480px and shrinkable below it.\n       Wide grab-friendly scrollbars: --scroll is the bar thickness in px.\nv1.07 - Style the screenshot findings block: the lines that could not be read are shown as a\n       warning, the harmless ignored lines stay inside a collapsed details element.\nv2.00 - Style the project/line group panel: the largest group carries a teal accent so the likely\n       main group is easy to spot, without implying it has been accepted.\nv2.02 - Restyle the panel for the declutter: tighter group rows with a collapsed drawing list, and a\n       Details disclosure holding the stat row, the DOAS read line, the issues and the selection log.\n       The now-unused .choiceRow, .choiceState and .choiceNote rules are removed.\nv2.03 - Style the \"Selection blocked\" block, which is deliberately NOT inside Details: the reason a run\n       cannot select has to be visible, because a block the user cannot see is indistinguishable from\n       nothing happening. The blocked identifiers are monospaced so they can be read off and typed\n       into DOAS.\nv2.04 - The count row is back in the pane, with the quantity line beneath it: green when the quantities\n       agree (and, once verified, when DOAS confirms the same number), red when they differ. It is a\n       five-card row, so the auto-fit grid is allowed to fall to two rows on a narrow screen instead of\n       squeezing the labels.\nv2.05 - The two counts read off the screen: the PDF count sits in parentheses beside the browser's own\n       file label, so the folder input is allowed its natural width instead of filling the box and\n       pushing the count onto its own line. Both counts are monospaced-free but weighted, so they read\n       as numbers rather than as part of the sentence.\nv3.00 - Style the ten-quantity tally under the count row: small and quiet, because it is the tally behind\n       the check rather than the check itself, and it has to stay readable while wrapping to several\n       lines in a 205px pane.\nv3.02 - Add a clear Microsoft Edge compatibility label above the title. */\n:root{font-family:Segoe UI,Arial,sans-serif;color:#1b2f3f;background:#eef3f6;font-size:12px;--scroll:24px}\n*{box-sizing:border-box}\n[hidden]{display:none!important}\nbody{margin:0 auto;max-width:480px;background:#eef3f6;min-height:100vh}\nheader{padding:10px 12px;background:#142f42;color:#fff;display:flex;justify-content:space-between;gap:8px;align-items:flex-start}\n.browser-name{display:block;color:#fff;font-size:10px;font-weight:700;margin-bottom:3px}\n.eyebrow{font-size:9px;letter-spacing:1.4px;color:#95c9d6;display:block}\nh1{font-size:17px;letter-spacing:-.3px;margin:2px 0 3px;line-height:1.15}\nh1 small{font-size:10px;color:#a7c6d6;margin-left:5px;letter-spacing:0}\nheader p{color:#c5d9e2;margin:0;font-size:10px;line-height:1.35}\n.pills{display:flex;flex-direction:column;gap:4px;align-items:flex-end;flex:none}\n.pill,.local{font-size:9px;border:1px solid #496474;border-radius:20px;padding:3px 8px;white-space:nowrap}\n.pill{color:#a7c6d6}\n.local{color:#a4e1cf}\nmain{padding:10px}\n.columns{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start}\nsection.pane{background:#fff;border:1px solid #d7e1e7;border-radius:8px;padding:10px;min-width:0}\nh2{font-size:12px;margin:0 0 7px}\nh2.next{margin-top:12px}\np{font-size:11px;color:#607482;line-height:1.45;margin:5px 0}\n.tiny{font-size:10px;color:#7b8f9c}\nlabel{display:block;font-weight:600;font-size:11px;margin:8px 0 4px}\ninput:not([type=checkbox]),textarea{width:100%;padding:6px 7px;border:1px solid #bdcbd4;border-radius:5px;font:inherit;color:#183444;font-size:11px}\ntextarea{font-family:Consolas,monospace;font-size:10px;resize:vertical}\nbutton{font:600 11px Segoe UI,sans-serif;border:1px solid #afc1cc;border-radius:5px;background:#fff;color:#24485b;padding:7px 9px;cursor:pointer;max-width:100%}\nbutton.wide{width:100%;display:block;margin-bottom:4px}\nbutton:hover:not(:disabled){background:#e6f1f4}\nbutton.primary{background:#137c85;color:#fff;border-color:#137c85}\nbutton.primary:hover:not(:disabled){background:#0e6870}\nbutton:disabled{opacity:.45;cursor:not-allowed}\n.drop{padding:6px 8px;border:1px dashed #a7becb;border-radius:6px;background:#f7fafc;margin:0 0 6px;font-weight:600}\n.drop input{border:0;margin-top:4px;padding:0;font-size:10px;width:100%;min-width:0}\n/* v2.05: the folder picker keeps its natural width so the PDF count can sit beside the browser's own\n   \"33 files\" label. A full-width input would push the count onto a line of its own, which is the one\n   place the number must not be. */\n#folder{width:auto;max-width:calc(100% - 58px)}\n.pdf-count{margin-left:4px;font-size:10px;font-weight:700;color:#142f42;white-space:nowrap}\n.ref-count{color:#137c85;font-weight:700}\n.check{font-size:10px;line-height:1.4;font-weight:400;display:flex;gap:6px;align-items:flex-start;margin:8px 0 0}\n.check input{margin-top:2px;flex:none}\n.note{background:#f2f6f9;border-left:3px solid #789aa9;padding:7px 8px;margin:7px 0;border-radius:0 5px 5px 0}\n.note h3{font-size:11px;margin:0 0 4px}\n.findings{background:#fdf3f1;border:1px solid #e9b3ae;border-radius:6px;padding:7px 8px;margin:7px 0}\n.findings h3{font-size:11px;margin:0 0 4px;color:#96372f}\n.findings .warn{color:#96372f;font-weight:600;margin:0 0 4px}\n.findings pre{max-height:120px;overflow:auto;margin:0 0 4px}\n/* The visible reason a run cannot select. Deliberately in the pane rather than inside Details: a\n   block the user cannot see is indistinguishable from nothing happening at all. */\n.blocked{border:1px solid #e2b6b0;border-left:3px solid #96372f;background:#fdf1ef;border-radius:6px;padding:7px 8px;margin:8px 0 0}\n.blocked strong{display:block;font-size:11px;color:#96372f;margin-bottom:3px}\n.blocked #blockedList{font-size:10px;color:#5c3a35;line-height:1.45}\n.blocked #blockedList span{display:block}\n.blocked #blockedList span+span{margin-top:2px}\n.blocked em{font-family:Consolas,monospace;font-style:normal;font-weight:700;color:#96372f;word-break:break-all}\n.choiceTitle{font-family:Consolas,monospace;font-weight:700;color:#1b3b4d;margin:0 0 3px}\n/* The largest source group that still needs a decision, shown first. Highlighted for scanning only —\n   it carries no approval and is never accepted on the user's behalf, and v2.02 dropped the sentence\n   that used to say so: the marker and the ordering carry it without repeating the panel's own text. */\n.note.majority{border-left-color:#137c85;background:#eaf4f5}\n.note.majority .choiceTitle{color:#0f5f66}\n/* The group panel is meant to be read at a glance: a heading, one count line, and per group a title,\n   a state line, the actions and a collapsed drawing list. */\n#groupChoices h3{font-size:11px;margin:10px 0 2px;color:#1b3b4d}\n#groupChoices>p.tiny{margin:0 0 6px}\n.note details{margin-top:6px}\n.note details summary{font-size:10px;color:#3f6274;cursor:pointer}\n.note details pre{max-height:150px;overflow:auto;margin:4px 0 0}\n#details{margin-top:10px}\n#details>summary{font-weight:700;color:#3f6274;cursor:pointer}\n#details #issues{margin:6px 0}\n#details pre{max-height:140px;overflow:auto}\n.actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}\n.actions button{flex:1 1 auto;font-size:10px;padding:6px 5px}\n.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(52px,1fr));gap:5px;margin:8px 0}\n.stat{padding:6px 5px;background:#eef5f6;border-radius:5px;text-align:center}\n.stat strong{display:block;font-size:15px;line-height:1.1}\n.stat span{font-size:9px;color:#536e7c;line-height:1.2;display:block}\n/* The count row is the first check, so it sits in the pane directly under the status line: five cards\n   that must all agree on one number. \"Selected\" is the figure DOAS confirmed, so it reads \"—\" until the\n   bridge has verified the live table. */\n#summary.stats{grid-template-columns:repeat(5,minmax(0,1fr));margin:8px 0 3px}\n#summary .stat{padding:5px 2px}\n#summary .stat strong{font-size:14px}\n#summary .stat span{font-size:8px;letter-spacing:-.1px}\n#quantity{margin:0 0 2px;font-weight:600}\n#quantity.good{color:#19765e}\n#quantity.warn{color:#96372f}\n/* v3.00: the ten-quantity tally. A tally, not a check: it sits under the count row so what was counted\n   can be added up against the folder, including the files that could not be used. */\n#tally{margin:0 0 6px;font-size:9px;line-height:1.55;color:#5b7180}\n#status{font-weight:600;color:#264b60;font-size:10px;margin:6px 0}\n#error{background:#fdeceb;border:1px solid #e9b3ae;color:#96372f;font-size:10px;font-weight:600;padding:6px 8px;border-radius:5px;margin:6px 0}\n#issues{color:#96441d;font-size:10px;line-height:1.45;max-height:150px;overflow:auto}\npre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:10px;line-height:1.45;margin:5px 0}\n#selectionLog{max-height:140px;overflow:auto}\n.results{margin-top:10px;background:#fff;border:1px solid #d7e1e7;border-radius:8px;padding:10px}\n.resultHead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}\n.resultHead h2{margin:0}\n.resultHead input{max-width:150px}\n.tableScroll{max-height:360px;overflow:auto;border:1px solid #e2eaf0;border-radius:5px}\ntable{border-collapse:collapse;width:100%;font-size:10px}\nth{position:sticky;top:0;background:#eef4f7;text-align:left;padding:6px 5px;color:#4d6878;font-size:10px}\ntd{padding:6px 5px;border-bottom:1px solid #e2eaf0;vertical-align:top}\ntd:first-child{font-family:Consolas,monospace;white-space:nowrap}\n.good{color:#19765e}\n.bad{color:#a24424}\ndetails{margin-top:8px;font-size:10px}\nsummary{cursor:pointer;color:#4d6878}\nfooter{padding:8px 12px 14px;text-align:center;font-size:9px;color:#6d818c}\n#previews{display:flex;gap:5px;overflow:auto}\n#previews img{max-width:100%;height:60px;object-fit:contain;border:1px solid #d3dfe5}\na{color:#137c85}\na:focus,button:focus,input:focus,textarea:focus{outline:2px solid #56a9c4;outline-offset:1px}\n::-webkit-scrollbar{width:var(--scroll);height:var(--scroll)}\n::-webkit-scrollbar-track{background:#e4ebef}\n::-webkit-scrollbar-thumb{background:#7d99a9;border:3px solid #e4ebef;border-radius:8px}\n::-webkit-scrollbar-thumb:hover{background:#5f8093}\n::-webkit-scrollbar-thumb:active{background:#4a6b7d}\n::-webkit-scrollbar-corner{background:#e4ebef}\n@media(max-width:380px){.columns{grid-template-columns:1fr}}\n</style></head>\n<body><header><div><span class=\"browser-name\">Bookmark version · PDF filenames</span><span class=\"eyebrow\">ENGINEERING / PROCUREMENT</span><h1>Select items for RFQ <small>v1.02</small></h1><p>DOAS Drawing Matcher (bookmark version) · v1.02</p></div><div class=\"pills\"><span class=\"pill\">v1.02</span><span class=\"local\">● Local processing</span></div></header>\n<main><div class=\"columns\">\n<section class=\"pane\"><h2>Choose folder / files</h2>\n<label class=\"drop\">Choose PDF folder <input id=\"folder\" type=\"file\" webkitdirectory multiple> <span id=\"folderPdfs\" class=\"pdf-count\"></span></label>\n<label class=\"drop\">Choose PDF files <input id=\"pdfFiles\" type=\"file\" accept=\"application/pdf,.pdf\" multiple></label>\n<p id=\"folderInfo\" class=\"tiny\">No folder selected. Subfolders are included. Reading the list starts the run.</p>\n<div hidden><h2 class=\"next\">Use screenshots</h2>\n<label class=\"drop\">Choose screenshot(s) <input id=\"images\" type=\"file\" accept=\"image/png,image/jpeg,image/webp\" multiple></label>\n<p class=\"tiny\">Or paste an image anywhere on this page using Ctrl+V. Reading them runs the rest by itself.</p><div id=\"previews\"></div><button id=\"ocr\" disabled>Read screenshots locally</button><p id=\"ocrStatus\" class=\"tiny\" role=\"status\"></p>\n<div id=\"ocrFindings\" class=\"findings\" hidden><h3>Lines the screenshot reader could not use</h3>\n<div id=\"ocrDiscardWrap\" hidden><p id=\"ocrDiscardNote\" class=\"warn\"></p><pre id=\"ocrDiscardList\"></pre><div class=\"actions\"><button id=\"ocrNotDrawings\">These are not drawing numbers</button><button id=\"ocrAdded\">I have checked the flagged lines</button></div></div>\n<details id=\"ocrIgnoredWrap\" hidden><summary>Other ignored lines</summary><pre id=\"ocrIgnored\"></pre></details></div>\n</div><label for=\"scope\">Prefix for shortened numbers only</label><input id=\"scope\" placeholder=\"T-001707-01-6201\" autocomplete=\"off\"><p class=\"tiny\">Required for entries such as 2003_B. Never infer it from the open BOM.</p>\n<label for=\"reference\">Reference list <span id=\"refCount\" class=\"ref-count\"></span></label><textarea id=\"reference\" rows=\"10\" spellcheck=\"false\" placeholder=\"T-001707-02-6201-2003_B&#10;T-001707-02-6201-2004_A\"></textarea><p class=\"tiny\">One identifier per line. A full filename is accepted too — the description after the identifier is kept and compared with the DOAS row. A line carrying a second drawing value is refused rather than shortened. Numbers and revisions are never guessed or corrected. Entries are grouped by their source project / line, and each group is approved once. The description and the original filename are kept under \"View drawings\", in the mismatch details and in the audit.</p>\n<label class=\"check\"><input id=\"reviewed\" type=\"checkbox\"> I have checked the identifiers, revisions and count against the source.</label></section>\n<section class=\"pane\"><button id=\"refresh\" class=\"primary wide\">Refresh</button><p class=\"tiny\">Choosing PDFs starts matching automatically. Refresh re-reads the linked DOAS tab.</p>\n<p id=\"error\" class=\"error\" role=\"alert\" hidden></p><p id=\"status\" role=\"status\">Start by choosing a PDF folder or PDF files.</p>\n<div id=\"blocked\" class=\"blocked\" role=\"alert\" hidden><strong id=\"blockedHead\">Selection blocked</strong><div id=\"blockedList\"></div></div>\n<div id=\"summary\" class=\"stats\" aria-label=\"Run counts\"></div>\n<p id=\"quantity\" class=\"tiny\" role=\"status\"></p>\n<p id=\"tally\" class=\"tally\" aria-label=\"What was counted\"></p>\n<div id=\"groupChoices\"></div>\n<div id=\"manual\" hidden><label class=\"check\"><input id=\"approved\" type=\"checkbox\" disabled> I approve the matched rows in this report for selection.</label><div class=\"actions\"><button id=\"select\" class=\"primary\" disabled>Select exact matches in DOAS</button></div><p class=\"tiny\">Selection does not submit an RFQ. Complete suppliers and quantities in DOAS after verification.</p></div>\n<details id=\"details\" class=\"tiny\"><summary>Details</summary>\n<p id=\"bomInfo\" class=\"tiny\">No BOM read yet.</p><p id=\"groupInfo\" class=\"tiny\"></p><div id=\"issues\"></div>\n<details class=\"tiny\"><summary>How the BOM is read</summary><p>The DOAS page must show the <b>Create RFQ &amp; Send Emails</b> button. The bookmark reads that dialog's table and never presses the button. Rows below the visible area are included if already loaded. Unrelated or hidden selections must be cleared in DOAS first.</p></details>\n<p class=\"tiny\">Undo mapping changes the mapping decision only; it does not untick rows already selected in DOAS.</p><pre id=\"selectionLog\"></pre></details>\n<div class=\"actions\"><button id=\"export\" disabled>Export audit</button></div></section></div>\n<section class=\"results\"><div class=\"resultHead\"><h2>Matching report</h2><input id=\"filter\" placeholder=\"Filter report…\" aria-label=\"Filter report\"></div><div class=\"tableScroll\"><table><thead><tr><th>Full identifier + revision</th><th>PDF files</th><th>DOAS BOM</th><th>Details / relative path</th></tr></thead><tbody id=\"results\"><tr><td colspan=\"4\">Your audited results will appear here.</td></tr></tbody></table></div><details><summary>Files not used and unrecognized filenames</summary><pre id=\"otherFiles\">No folder scanned.</pre></details></section></main><footer>DOAS Drawing Matcher · v1.02 · PDF filename matching runs on this device.</footer>\n</body></html>\n");ui.document.close();
+ui.document.open();ui.document.write("<!doctype html>\n<!-- DOAS Drawing Matcher | bookmark v1.03 | 2026-12-09\nv1.03 - Compact live status, project context and alarms; fabrication suffix and batch safeguards. Historical extension notes follow.\nPurpose: Local drawing review workspace. Change log: v1.02 - Initial release;\nv1.01 - Add explicit line-difference decision panel;\nv1.02 - Auto-start and confirm only when a project or line number differs;\nv1.03 - Remove the pasted folder path; choosing a folder or files is the supported route;\nv1.04 - Narrow two-column workspace that fits a quarter of a 1920px screen; visible error\nstate; the two BOM buttons are retry-only;\nv1.05 - Reading screenshots runs the same chain as reading a folder, so the extracted list is\nused directly; \"Rebuild matching report\" is renamed \"Build matching report\";\nv1.07 - Add the screenshot findings block: lines that look like drawing numbers but could not be\nread are listed separately from harmless page text, and must be corrected or excluded before\nthe list can be selected;\nv1.08 - The second findings button now says \"I have checked the flagged lines\", because that is the\nconfirmation being asked for; confirming re-runs the match;\nv1.09 - The prefix now reaches the screenshot line detector, so a bare four-digit line is reported\nas a lost drawing number instead of page text; and the findings are cleared only after a fresh\nextraction succeeds, so a failed read cannot leave an incomplete list selectable;\nv2.00 - Project/line group approval replaces the per-drawing Confirm / Skip panel: the reference list\nis grouped by source project/line with its drawing count, and each group is approved, excluded or\nundone once. The permitted DOAS target is taken from the page, verified against the BOM rows.\nv2.01 - The permitted DOAS target is trusted only when it comes from a labelled project field or from\nunanimous BOM rows: a project number found loose in the dialog is no longer evidence, and a label\ncarrying two different values blocks as ambiguous instead of taking the first. Interface unchanged.\nv2.02 - The workspace is decluttered. The group panel is reduced to a heading, a one-line count, one\nrow per group (title, state, actions, a \"View drawings\" disclosure) and a single closing note, instead\nof repeating the same explanation three times. The stat row, the DOAS read line, the issue list and the\nselection log move into a \"Details\" disclosure, and \"How the BOM is read\" nests inside it. The two\nretry buttons become one Refresh button. The approval checkbox and the Select button appear only when\nmanual review is actually required.\nv2.03 - The reason a run cannot select is now shown in the pane, not only inside Details. A new\n\"Selection blocked\" block sits under the status line and names each blocker in one short line, for\nexample \"1 drawing missing \u2014 2312_B\", so the missing drawing can be looked up in DOAS without opening\nanything. The issue list stays in Details as the full technical record. The status line points at the\nblock instead of at a list the user could not see. The reference list now holds identifiers only \u2014\nthe description is never compared (superseded in v3.00: it is now retained and compared) \u2014 and the\ndescription and original filename are shown under\n\"View drawings\" and in the report's path column instead.\nv2.04 - The count row comes back, and it is now the first check. Reference / PDF matches / BOM matches /\nSelected / Issues sit in the pane again, outside Details, with one line beneath them that compares the\nquantities and says whether they agree. \"Selected\" is the count DOAS itself confirmed \u2014 never the number\nthat merely matched \u2014 so it stays \"\u2014\" until the bridge has verified the live table, and the row is\nre-rendered from that verified figure. Choosing a folder now reports how many files it holds and how\nmany of them are PDFs, because other file types are not counted and must not disappear silently.\nDuplicate PDFs, PDFs that are not drawing numbers and unrecognized filenames are named rather than\ndropped.\nv2.05 - The two counts the user was counting by eye are now printed where the list is. The folder\npicker shows the PDF count in parentheses beside the browser's own file count \u2014 \"33 files (17 .pdf)\" \u2014\nso the number that matters is on the label, not one line down. The Reference list heading carries the\nnumber of items in the box \u2014 \"Reference list (17)\" \u2014 and follows every change to the list, whether it\ncame from a folder, a screenshot or typing. Because the folder label now states the PDF count, the line\nunder it no longer repeats it: it reports only the files that were left out and starts the run.\nv3.00 - The whole filename is validated before it is shortened, and the description is compared\n(PROJECT_REQUIREMENTS R3.1, R3.2, R4.1-R4.7, R5.1). A filename that carries two drawing identifiers, or\na second shortened value, is refused and blocks instead of being shortened to the first drawing. The\ndescription after the identifier is kept, compared with the description read from the verified DOAS\ndescription column, and recorded; a different, missing or unreadable description blocks and both texts\nare shown. Ten quantities are tallied in the pane under the count row and in the audit, with invalid and\nduplicate PDFs kept inside \"PDFs found\".\nv3.01 - The confirmed live DOAS selector is exactly one same-row `td.col-description`. Header and\nnumeric-position discovery are removed. Zero or multiple cells are unreadable; blank or em-dash text\nis missing. Both conditions block before any checkbox click.\nv1.02 - Show the verified compatible browser, Microsoft Edge, directly above the workspace title. -->\n<html lang=\"en\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>DOAS Drawing Matcher \u2014 v1.03</title><style>/* DOAS Drawing Matcher | v3.02 | 2026-10-18 | Codex\nPurpose: Compact two-column workspace sized for a quarter of a 1920px screen.\nChange log: v1.02 - Initial release;\nv1.04 - Narrow single-pane layout, capped at 480px and shrinkable below it.\n       Wide grab-friendly scrollbars: --scroll is the bar thickness in px.\nv1.07 - Style the screenshot findings block: the lines that could not be read are shown as a\n       warning, the harmless ignored lines stay inside a collapsed details element.\nv2.00 - Style the project/line group panel: the largest group carries a teal accent so the likely\n       main group is easy to spot, without implying it has been accepted.\nv2.02 - Restyle the panel for the declutter: tighter group rows with a collapsed drawing list, and a\n       Details disclosure holding the stat row, the DOAS read line, the issues and the selection log.\n       The now-unused .choiceRow, .choiceState and .choiceNote rules are removed.\nv2.03 - Style the \"Selection blocked\" block, which is deliberately NOT inside Details: the reason a run\n       cannot select has to be visible, because a block the user cannot see is indistinguishable from\n       nothing happening. The blocked identifiers are monospaced so they can be read off and typed\n       into DOAS.\nv2.04 - The count row is back in the pane, with the quantity line beneath it: green when the quantities\n       agree (and, once verified, when DOAS confirms the same number), red when they differ. It is a\n       five-card row, so the auto-fit grid is allowed to fall to two rows on a narrow screen instead of\n       squeezing the labels.\nv2.05 - The two counts read off the screen: the PDF count sits in parentheses beside the browser's own\n       file label, so the folder input is allowed its natural width instead of filling the box and\n       pushing the count onto its own line. Both counts are monospaced-free but weighted, so they read\n       as numbers rather than as part of the sentence.\nv3.00 - Style the ten-quantity tally under the count row: small and quiet, because it is the tally behind\n       the check rather than the check itself, and it has to stay readable while wrapping to several\n       lines in a 205px pane.\nv3.02 - Add a clear Microsoft Edge compatibility label above the title. */\n:root{font-family:Segoe UI,Arial,sans-serif;color:#1b2f3f;background:#eef3f6;font-size:12px;--scroll:24px}\n*{box-sizing:border-box}\n[hidden]{display:none!important}\nbody{margin:0 auto;max-width:480px;background:#eef3f6;min-height:100vh}\nheader{padding:10px 12px;background:#142f42;color:#fff;display:flex;justify-content:space-between;gap:8px;align-items:flex-start}\n.browser-name{display:block;color:#fff;font-size:10px;font-weight:700;margin-bottom:3px}\n.eyebrow{font-size:9px;letter-spacing:1.4px;color:#95c9d6;display:block}\nh1{font-size:17px;letter-spacing:-.3px;margin:2px 0 3px;line-height:1.15}\nh1 small{font-size:10px;color:#a7c6d6;margin-left:5px;letter-spacing:0}\nheader p{color:#c5d9e2;margin:0;font-size:10px;line-height:1.35}\n.pills{display:flex;flex-direction:column;gap:4px;align-items:flex-end;flex:none}\n.pill,.local{font-size:9px;border:1px solid #496474;border-radius:20px;padding:3px 8px;white-space:nowrap}\n.pill{color:#a7c6d6}\n.local{color:#a4e1cf}\nmain{padding:10px}\n.columns{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:start}\nsection.pane{background:#fff;border:1px solid #d7e1e7;border-radius:8px;padding:10px;min-width:0}\nh2{font-size:12px;margin:0 0 7px}\nh2.next{margin-top:12px}\np{font-size:11px;color:#607482;line-height:1.45;margin:5px 0}\n.tiny{font-size:10px;color:#7b8f9c}\nlabel{display:block;font-weight:600;font-size:11px;margin:8px 0 4px}\ninput:not([type=checkbox]),textarea{width:100%;padding:6px 7px;border:1px solid #bdcbd4;border-radius:5px;font:inherit;color:#183444;font-size:11px}\ntextarea{font-family:Consolas,monospace;font-size:10px;resize:vertical}\nbutton{font:600 11px Segoe UI,sans-serif;border:1px solid #afc1cc;border-radius:5px;background:#fff;color:#24485b;padding:7px 9px;cursor:pointer;max-width:100%}\nbutton.wide{width:100%;display:block;margin-bottom:4px}\nbutton:hover:not(:disabled){background:#e6f1f4}\nbutton.primary{background:#137c85;color:#fff;border-color:#137c85}\nbutton.primary:hover:not(:disabled){background:#0e6870}\nbutton:disabled{opacity:.45;cursor:not-allowed}\n.drop{padding:6px 8px;border:1px dashed #a7becb;border-radius:6px;background:#f7fafc;margin:0 0 6px;font-weight:600}\n.drop input{border:0;margin-top:4px;padding:0;font-size:10px;width:100%;min-width:0}\n/* v2.05: the folder picker keeps its natural width so the PDF count can sit beside the browser's own\n   \"33 files\" label. A full-width input would push the count onto a line of its own, which is the one\n   place the number must not be. */\n#folder{width:auto;max-width:calc(100% - 58px)}\n.pdf-count{margin-left:4px;font-size:10px;font-weight:700;color:#142f42;white-space:nowrap}\n.ref-count{color:#137c85;font-weight:700}\n.check{font-size:10px;line-height:1.4;font-weight:400;display:flex;gap:6px;align-items:flex-start;margin:8px 0 0}\n.check input{margin-top:2px;flex:none}\n.note{background:#f2f6f9;border-left:3px solid #789aa9;padding:7px 8px;margin:7px 0;border-radius:0 5px 5px 0}\n.note h3{font-size:11px;margin:0 0 4px}\n.findings{background:#fdf3f1;border:1px solid #e9b3ae;border-radius:6px;padding:7px 8px;margin:7px 0}\n.findings h3{font-size:11px;margin:0 0 4px;color:#96372f}\n.findings .warn{color:#96372f;font-weight:600;margin:0 0 4px}\n.findings pre{max-height:120px;overflow:auto;margin:0 0 4px}\n/* The visible reason a run cannot select. Deliberately in the pane rather than inside Details: a\n   block the user cannot see is indistinguishable from nothing happening at all. */\n.blocked{border:1px solid #e2b6b0;border-left:3px solid #96372f;background:#fdf1ef;border-radius:6px;padding:7px 8px;margin:8px 0 0}\n.blocked strong{display:block;font-size:11px;color:#96372f;margin-bottom:3px}\n.blocked #blockedList{font-size:10px;color:#5c3a35;line-height:1.45}\n.blocked #blockedList span{display:block}\n.blocked #blockedList span+span{margin-top:2px}\n.blocked em{font-family:Consolas,monospace;font-style:normal;font-weight:700;color:#96372f;word-break:break-all}\n.choiceTitle{font-family:Consolas,monospace;font-weight:700;color:#1b3b4d;margin:0 0 3px}\n/* The largest source group that still needs a decision, shown first. Highlighted for scanning only \u2014\n   it carries no approval and is never accepted on the user's behalf, and v2.02 dropped the sentence\n   that used to say so: the marker and the ordering carry it without repeating the panel's own text. */\n.note.majority{border-left-color:#137c85;background:#eaf4f5}\n.note.majority .choiceTitle{color:#0f5f66}\n/* The group panel is meant to be read at a glance: a heading, one count line, and per group a title,\n   a state line, the actions and a collapsed drawing list. */\n#groupChoices h3{font-size:11px;margin:10px 0 2px;color:#1b3b4d}\n#groupChoices>p.tiny{margin:0 0 6px}\n.note details{margin-top:6px}\n.note details summary{font-size:10px;color:#3f6274;cursor:pointer}\n.note details pre{max-height:150px;overflow:auto;margin:4px 0 0}\n#details{margin-top:10px}\n#details>summary{font-weight:700;color:#3f6274;cursor:pointer}\n#details #issues{margin:6px 0}\n#details pre{max-height:140px;overflow:auto}\n.actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}\n.actions button{flex:1 1 auto;font-size:10px;padding:6px 5px}\n.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(52px,1fr));gap:5px;margin:8px 0}\n.stat{padding:6px 5px;background:#eef5f6;border-radius:5px;text-align:center}\n.stat strong{display:block;font-size:15px;line-height:1.1}\n.stat span{font-size:9px;color:#536e7c;line-height:1.2;display:block}\n/* The count row is the first check, so it sits in the pane directly under the status line: five cards\n   that must all agree on one number. \"Selected\" is the figure DOAS confirmed, so it reads \"\u2014\" until the\n   bridge has verified the live table. */\n#summary.stats{grid-template-columns:repeat(5,minmax(0,1fr));margin:8px 0 3px}\n#summary .stat{padding:5px 2px}\n#summary .stat strong{font-size:14px}\n#summary .stat span{font-size:8px;letter-spacing:-.1px}\n#quantity{margin:0 0 2px;font-weight:600}\n#quantity.good{color:#19765e}\n#quantity.warn{color:#96372f}\n/* v3.00: the ten-quantity tally. A tally, not a check: it sits under the count row so what was counted\n   can be added up against the folder, including the files that could not be used. */\n#tally{margin:0 0 6px;font-size:9px;line-height:1.55;color:#5b7180}\n#status{font-weight:600;color:#264b60;font-size:10px;margin:6px 0}\n#error{background:#fdeceb;border:1px solid #e9b3ae;color:#96372f;font-size:10px;font-weight:600;padding:6px 8px;border-radius:5px;margin:6px 0}\n#issues{color:#96441d;font-size:10px;line-height:1.45;max-height:150px;overflow:auto}\npre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:10px;line-height:1.45;margin:5px 0}\n#selectionLog{max-height:140px;overflow:auto}\n.results{margin-top:10px;background:#fff;border:1px solid #d7e1e7;border-radius:8px;padding:10px}\n.resultHead{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px}\n.resultHead h2{margin:0}\n.resultHead input{max-width:150px}\n.tableScroll{max-height:360px;overflow:auto;border:1px solid #e2eaf0;border-radius:5px}\ntable{border-collapse:collapse;width:100%;font-size:10px}\nth{position:sticky;top:0;background:#eef4f7;text-align:left;padding:6px 5px;color:#4d6878;font-size:10px}\ntd{padding:6px 5px;border-bottom:1px solid #e2eaf0;vertical-align:top}\ntd:first-child{font-family:Consolas,monospace;white-space:nowrap}\n.good{color:#19765e}\n.bad{color:#a24424}\ndetails{margin-top:8px;font-size:10px}\nsummary{cursor:pointer;color:#4d6878}\nfooter{padding:8px 12px 14px;text-align:center;font-size:9px;color:#6d818c}\n#previews{display:flex;gap:5px;overflow:auto}\n#previews img{max-width:100%;height:60px;object-fit:contain;border:1px solid #d3dfe5}\na{color:#137c85}\na:focus,button:focus,input:focus,textarea:focus{outline:2px solid #56a9c4;outline-offset:1px}\n::-webkit-scrollbar{width:var(--scroll);height:var(--scroll)}\n::-webkit-scrollbar-track{background:#e4ebef}\n::-webkit-scrollbar-thumb{background:#7d99a9;border:3px solid #e4ebef;border-radius:8px}\n::-webkit-scrollbar-thumb:hover{background:#5f8093}\n::-webkit-scrollbar-thumb:active{background:#4a6b7d}\n::-webkit-scrollbar-corner{background:#e4ebef}\n@media(max-width:380px){.columns{grid-template-columns:1fr}}\n/* BM-003: compact, sticky, wrapping status; no reserved alarm height. */\n#liveHeader{position:sticky;top:0;z-index:20;display:block;padding:6px 10px;background:#fff;color:#142f42;border-bottom:1px solid #d7e1e7;box-shadow:0 1px 3px #142f4210;font-size:.875rem;line-height:1.35;overflow-wrap:anywhere}\n.statusLine{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap}.statusLine strong{color:#526776;font-size:.75rem}#liveHeader #status{margin:0;font-size:inherit;font-weight:650;color:#142f42;flex:1 1 140px}\n.projectContext{display:flex;flex-wrap:wrap;gap:3px 12px;font-size:.75rem;color:#405867;margin-top:3px}.projectContext span{white-space:normal;overflow-wrap:anywhere}.projectContext b{color:#142f42}\n#liveHeader .blocked{padding:4px 6px;margin:4px 0 0;max-height:32vh;overflow:auto;border-radius:4px;border-left:3px solid #96372f}#liveHeader .blocked strong{font-size:.8rem;margin:0 0 2px}#liveHeader #blockedList{font-size:.75rem;line-height:1.4;overflow-wrap:anywhere}\n#liveHeader:focus-within{outline:1px solid #56a9c4;outline-offset:-1px}\n/* Allow the report to grow into space saved by the compact header. */\n.tableScroll{max-height:max(180px, calc(100vh - var(--live-header-height,32px) - 100px))}\n@media(max-width:380px){.statusLine{gap:4px}.projectContext{gap:2px 8px}}\n</style></head>\n<body><header id=\"liveHeader\"><div class=\"statusLine\"><strong>Status</strong><span id=\"status\" role=\"status\" aria-live=\"polite\" aria-atomic=\"true\">Choose PDF folder or files.</span></div><div id=\"projectContext\" class=\"projectContext\" hidden role=\"status\" aria-live=\"polite\"></div><div id=\"blocked\" class=\"blocked\" role=\"alert\" hidden tabindex=\"0\"><strong id=\"blockedHead\"><span aria-hidden=\"true\">\u26a0</span> Selection blocked</strong><div id=\"blockedList\"></div></div></header>\n<main><div class=\"columns\">\n<section class=\"pane\"><h2>Choose folder / files</h2>\n<label class=\"drop\">Choose PDF folder <input id=\"folder\" type=\"file\" webkitdirectory multiple> <span id=\"folderPdfs\" class=\"pdf-count\"></span></label>\n<label class=\"drop\">Choose PDF files <input id=\"pdfFiles\" type=\"file\" accept=\"application/pdf,.pdf\" multiple></label>\n<p id=\"folderInfo\" class=\"tiny\">No folder selected. Subfolders are included. Reading the list starts the run.</p>\n<label for=\"scope\">Prefix for shortened numbers only</label><input id=\"scope\" placeholder=\"T-001707-01-6201\" autocomplete=\"off\"><p class=\"tiny\">Required for entries such as 2003_B. Never infer it from the open BOM.</p>\n<label for=\"reference\">Reference list <span id=\"refCount\" class=\"ref-count\"></span></label><textarea id=\"reference\" rows=\"10\" spellcheck=\"false\" placeholder=\"T-001707-02-6201-2003_B&#10;T-001707-02-6201-2004_A\"></textarea><p class=\"tiny\">One identifier per line. A full filename is accepted too \u2014 the description after the identifier is kept and compared with the DOAS row. A line carrying a second drawing value is refused rather than shortened. Numbers and revisions are never guessed or corrected. Use one drawing project per batch. Subpart drawings require the parent PDF. Approve a different target project for each batch. The description and the original filename are kept under \"View drawings\", in the mismatch details and in the audit.</p>\n<label class=\"check\"><input id=\"reviewed\" type=\"checkbox\"> I have checked the identifiers, revisions and count against the source.</label></section>\n<section class=\"pane\"><button id=\"refresh\" class=\"primary wide\">Refresh</button><p class=\"tiny\">Choosing PDFs starts matching automatically. Refresh re-reads the linked DOAS tab.</p>\n\n<div id=\"summary\" class=\"stats\" aria-label=\"Run counts\"></div>\n<p id=\"quantity\" class=\"tiny\" role=\"status\"></p>\n<p id=\"tally\" class=\"tally\" aria-label=\"What was counted\"></p>\n<div id=\"groupChoices\"></div>\n<div id=\"manual\" hidden><label class=\"check\"><input id=\"approved\" type=\"checkbox\" disabled> I approve the matched rows in this report for selection.</label><div class=\"actions\"><button id=\"select\" class=\"primary\" disabled>Select exact matches in DOAS</button></div><p class=\"tiny\">Selection does not submit an RFQ. Complete suppliers and quantities in DOAS after verification.</p></div>\n<details id=\"details\" class=\"tiny\"><summary>Details</summary>\n<p id=\"bomInfo\" class=\"tiny\">No BOM read yet.</p><p id=\"groupInfo\" class=\"tiny\"></p><div id=\"issues\"></div>\n<details class=\"tiny\"><summary>How the BOM is read</summary><p>The DOAS page must show the <b>Create RFQ &amp; Send Emails</b> button. The bookmark reads that dialog's table and never presses the button. Rows below the visible area are included if already loaded. Unrelated or hidden selections must be cleared in DOAS first.</p></details>\n<p class=\"tiny\">Undo mapping changes the mapping decision only; it does not untick rows already selected in DOAS.</p><pre id=\"selectionLog\"></pre></details>\n<div class=\"actions\"><button id=\"export\" disabled>Export audit</button></div></section></div>\n<section class=\"results\"><div class=\"resultHead\"><h2>Matching report</h2><input id=\"filter\" placeholder=\"Filter report\u2026\" aria-label=\"Filter report\"></div><div class=\"tableScroll\"><table><thead><tr><th>Full identifier + revision</th><th>PDF files</th><th>DOAS BOM</th><th>Details / relative path</th></tr></thead><tbody id=\"results\"><tr><td colspan=\"4\">Your audited results will appear here.</td></tr></tbody></table></div><details><summary>Files not used and unrecognized filenames</summary><pre id=\"otherFiles\">No folder scanned.</pre></details></section></main><footer>DOAS Drawing Matcher \u00b7 v1.03 \u00b7 PDF filename matching runs on this device.</footer>\n</body></html>\n");ui.document.close();
 const bridgeState={};
 (function(globalThis,document,location){
-// DOAS Drawing Matcher | bookmark v1.02 | 2026-10-20 | Codex
+// DOAS Drawing Matcher | bookmark v1.03 | 2026-12-09
+// v1.03 - variable numeric/alphanumeric detail suffixes, strict parent identity and single source batch.
 // Purpose: Strict identifier parsing, project/line grouping, target verification and deterministic
 //          matching, shared by the UI and the DOAS bridge.
 // Change log: v1.02 - Initial release; optional 6000 segment comparison rule.
@@ -53,13 +59,13 @@ const bridgeState={};
 (function(root) {
   // The identifier at the very start of the text. Anchored, so a drawing number buried in a
   // description is never mistaken for the drawing.
-  const DETAIL_AT_START=/^T-(\d{6})-(\d{2})-(6\d{3})-(?:6000-)?(\d{4})-(\d{2})_([A-Z][A-Z0-9]*)/;
+  const DETAIL_AT_START=/^T-(\d{6})-(\d{2})-(6\d{3})-(?:6000-)?(\d{4})-([A-Za-z0-9]+(?:[.-][A-Za-z0-9]+)*)_([A-Z][A-Z0-9]*)/;
   const FULL_AT_START=/^T-(\d{6})-(\d{2})-(6\d{3})-(?:6000-)?(\d{4})_([A-Z][A-Z0-9]*)/;
   // A second complete identifier anywhere in the remainder.
-  const TWO_IDENTIFIERS=/T-\d{6}-\d{2}-6\d{3}-(?:6000-)?\d{4}(?:-\d{2})?_[A-Z][A-Z0-9]*/i;
+  const TWO_IDENTIFIERS=/T-\d{6}-\d{2}-6\d{3}-(?:6000-)?\d{4}(?:-[A-Z0-9]+(?:[.-][A-Z0-9]+)*)?_[A-Z][A-Z0-9]*/i;
   // A shortened drawing value in the remainder (2202_A). The lookbehind class also catches it when it
   // is glued to the first identifier with an underscore, which a \b would not.
-  const SECOND_SHORT=/(?:^|[^A-Za-z0-9])\d{4}(?:-\d{2})?_[A-Z][A-Z0-9]*/i;
+  const SECOND_SHORT=/(?:^|[^A-Za-z0-9])\d{4}(?:-[A-Z0-9]+(?:[.-][A-Z0-9]+)*)?_[A-Z][A-Z0-9]*/i;
   const SHORT_ONLY=/^(\d{4})_([A-Z][A-Z0-9]*)$/;
   const SCOPE=/^T-\d{6}-\d{2}-6\d{3}$/;
   // Everything after the identifier is the description. Only the file extension is removed, because it
@@ -68,8 +74,9 @@ const bridgeState={};
     const original=String(value??'').trim();
     const text=original.replace(/\.pdf$/i,'').trim();
     if(!text) return {ok:false,reason:'empty'};
-    const detail=DETAIL_AT_START.exec(text);
-    const m=detail||FULL_AT_START.exec(text);
+    const full=FULL_AT_START.exec(text);
+    const detail=full?null:DETAIL_AT_START.exec(text);
+    const m=full||detail;
     if(m){
       const rest=text.slice(m[0].length);
       // The identifier must be followed by nothing, or by a description that cannot be another drawing.
@@ -81,6 +88,7 @@ const bridgeState={};
       const isDetail=!!detail;
       const revision=isDetail?m[6]:m[5];
       const part=m[4],detailNumber=isDetail?m[5]:null;
+      if(isDetail&&part==='6000'&&/^\d{4}(?:-|$)/.test(detailNumber)&&/^T-\d{6}-\d{2}-6\d{3}-6000-6000-/.test(text))return {ok:false,reason:'ambiguous-6000-prefix'};
       return {
         ok:true,
         key:`T-${m[1]}-${m[2]}-${m[3]}-${part}${isDetail?`-${detailNumber}`:''}_${revision}`,
@@ -88,6 +96,7 @@ const bridgeState={};
         revision,
         isDetail,
         detailNumber,
+        completePart:part+(isDetail?`-${detailNumber}`:''),
         parentBase:`T-${m[1]}-${m[2]}-${m[3]}-${part}`,
         projectLine:`${m[1]}-${m[2]}`,
         module:m[3],
@@ -107,7 +116,7 @@ const bridgeState={};
   }
   function parse(value, scope='') {
     const d=describe(value,scope);
-    return d.ok?{key:d.key,base:d.base,revision:d.revision,isDetail:d.isDetail,detailNumber:d.detailNumber,parentBase:d.parentBase,projectLine:d.projectLine,module:d.module,part:d.part}:null;
+    return d.ok?{key:d.key,base:d.base,revision:d.revision,isDetail:d.isDetail,detailNumber:d.detailNumber,completePart:d.completePart,parentBase:d.parentBase,projectLine:d.projectLine,module:d.module,part:d.part}:null;
   }
   // The only differences a description comparison may ignore (PROJECT_REQUIREMENTS R4.4). Words,
   // numbers, punctuation and version text are part of the description and are never removed.
@@ -151,7 +160,7 @@ const bridgeState={};
       const d=describe(line,scope);
       if(!d.ok){invalid.push({line:i+1,text:line,reason:d.reason});return;}
       if(seen.has(d.key)) duplicates.push(d.key);
-      else {seen.add(d.key);entries.push({key:d.key,base:d.base,revision:d.revision,description:d.description,source:line,isDetail:d.isDetail,detailNumber:d.detailNumber,parentBase:d.parentBase,projectLine:d.projectLine,module:d.module,part:d.part});}
+      else {seen.add(d.key);entries.push({key:d.key,base:d.base,revision:d.revision,description:d.description,source:line,isDetail:d.isDetail,detailNumber:d.detailNumber,completePart:d.completePart,parentBase:d.parentBase,projectLine:d.projectLine,module:d.module,part:d.part});}
     });
     return {entries,invalid,duplicates};
   }
@@ -162,21 +171,15 @@ const bridgeState={};
     const parents=(entries||[]).filter(e=>!e.isDetail);
     const details=(entries||[]).filter(e=>e.isDetail);
     const groups=[],errors=[];
-    for(const detail of details){
-      const candidates=parents.filter(p=>p.parentBase===detail.parentBase);
-      if(candidates.length===0){
-        errors.push({reason:'missing-parent',detail:detail.key,parentBase:detail.parentBase});
-        continue;
-      }
-      if(candidates.length>1){
-        errors.push({reason:'conflicting-parent-revisions',detail:detail.key,parentBase:detail.parentBase,parents:candidates.map(p=>p.key)});
-        continue;
-      }
-      let group=groups.find(g=>g.parent.key===candidates[0].key);
-      if(!group){group={parent:candidates[0],details:[]};groups.push(group);}
-      group.details.push(detail);
+    const parentMap=new Map(), detailMap=new Map();
+    for(const p of parents){if(!parentMap.has(p.parentBase))parentMap.set(p.parentBase,[]);parentMap.get(p.parentBase).push(p);}
+    for(const d of details){if(!detailMap.has(d.parentBase))detailMap.set(d.parentBase,[]);detailMap.get(d.parentBase).push(d);}
+    for(const base of new Set([...parentMap.keys(),...detailMap.keys()])){
+      const candidates=parentMap.get(base)||[], subs=detailMap.get(base)||[];
+      if(!candidates.length){errors.push({reason:'missing-parent',parentBase:base,detail:subs[0]?.key,details:subs.map(d=>d.key)});continue;}
+      if(candidates.length!==1){errors.push({reason:'conflicting-parent-revisions',parentBase:base,detail:subs[0]?.key,details:subs.map(d=>d.key),parents:candidates.map(p=>p.key)});}
+      for(const p of candidates)groups.push({parent:p,details:candidates.length===1?subs:[]});
     }
-    for(const parent of parents){if(!groups.some(g=>g.parent.key===parent.key))groups.push({parent,details:[]});}
     groups.sort((a,b)=>a.parent.key.localeCompare(b.parent.key));
     for(const group of groups)group.details.sort((a,b)=>a.key.localeCompare(b.key));
     return {entries:parents,groups,details,errors};
@@ -276,7 +279,9 @@ const bridgeState={};
     const errors=[],forbidden=new Set();
     const rowKeys=(rows||[]).map(r=>parse(r.title)?.key).filter(Boolean);
     for(const k of rowKeys){const pl=projectLine(k);if(targetProjectLine&&pl!==targetProjectLine)forbidden.add(pl);}
-    const sameCore=(a,b)=>{const x=pieces(a),y=pieces(b);return !!(x&&y&&x[3]===y[3]&&x[4]===y[4]);};
+    const sameCore=(a,b)=>{const x=parse(a),y=parse(b);return !!(x&&y&&x.module===y.module&&x.completePart===y.completePart&&x.revision===y.revision);};
+    const sourceProjects=[...new Set((entries||[]).map(e=>projectLine(e.key)).filter(Boolean))];
+    if(sourceProjects.length>1)errors.push(`Mixed drawing projects: ${sourceProjects.join(', ')}. Choose drawings from one project only.`);
     const resolved=(entries||[]).map(entry=>{
       const sourceGroup=projectLine(entry.key);
       const decision=groupDecisions[sourceGroup];
@@ -307,7 +312,8 @@ const bridgeState={};
   if(typeof module!=='undefined') module.exports=root.DrawingMatcher;
 })(globalThis);
 
-// DOAS Drawing Matcher | v3.01 | 2026-10-18 | Codex
+// DOAS Drawing Matcher bridge | bookmark v1.03 | 2026-12-09
+// v1.03 - checked project and target revalidation; extension v3.01 heritage below.
 // Purpose: Inspect the Create RFQ dialog, establish the DOAS project/line from page evidence, and
 //          apply only an audited exact selection.
 // Change log: v1.02 - Initial release; stale-audit, duplicate and hidden-selection checks.
@@ -455,6 +461,11 @@ const bridgeState={};
     summary.fingerprint=JSON.stringify(summary);
     return {summary,nodes};
   }
+  function checkCheckedProjects(summary,target) {
+    const conflicts=summary.rows.filter(r=>r.checked&&(!target||M().projectLine(r.title)!==target));
+    if(conflicts.length)throw Error(`Checked row belongs to ${[...new Set(conflicts.map(r=>M().projectLine(r.title)||'unknown project'))].join(', ')}. Clear conflicting checkboxes before selecting for ${target||'the target project'}.`);
+    if(summary.selected!==summary.rows.filter(r=>r.checked).length)throw Error('Selected rows outside the loaded table. Clear them in DOAS and refresh.');
+  }
   async function handle(message) {
     if(busy) throw Error('A selection is already in progress.');
     if(message.action==='scan') {
@@ -466,6 +477,7 @@ const bridgeState={};
     busy=true;const log=[];
     try {
       const before=inspect().summary;
+      checkCheckedProjects(before,message.targetProjectLine);
       if(before.fingerprint!==message.fingerprint) throw Error('DOAS changed after the audit. Read BOM and audit again.');
       // The page has to prove its own project/line before anything is clicked, and it has to be the
       // same target the audit was approved against.
@@ -473,7 +485,7 @@ const bridgeState={};
       if(before.targetProjectLine!==message.targetProjectLine) throw Error(`The DOAS project is now ${before.targetProjectLine}, not ${message.targetProjectLine||'(none)'}. Read BOM and audit again.`);
       if(!before.rows.length || before.shown!==before.rows.length || before.selected===null) throw Error('Cannot verify all displayed rows and selection count. Selection blocked.');
       const sources=message.sourceKeys||message.keys;
-      if(!Array.isArray(sources)||sources.some(k=>M().parse(k)?.key!==k))throw Error('Invalid source identifiers.');
+      if(!Array.isArray(sources)||sources.some(k=>M().parse(k)?.key!==k||M().parse(k)?.isDetail))throw Error('Invalid source identifiers: only parent drawings may be selected.');
       const resolution=M().resolveGroups(sources.map(k=>M().parse(k)),before.rows,message.groupDecisions||{},before.targetProjectLine,before.fingerprint);
       if(resolution.errors.length)throw Error(resolution.errors.join(' '));
       // The resolution carries both keys: `key` is the reference identifier and `targetKey` is the row
@@ -499,6 +511,9 @@ const bridgeState={};
       const baseline=shape(before);
       for(const key of keys) {
         const now=inspect();
+        if(!now.summary.targetVerified||now.summary.targetProjectLine!==message.targetProjectLine)throw Error('DOAS target changed. Refresh and approve mapping again.');
+        checkCheckedProjects(now.summary,message.targetProjectLine);
+        if(now.summary.rows.some(r=>r.checked&&!keys.has(M().parse(r.title)?.key)))throw Error('Unrelated rows checked during selection. Clear them and refresh.');
         if(shape(now.summary)!==baseline) throw Error('BOM content changed during selection. Stopped; review the partial-selection log.');
         const row=now.summary.rows.find(r=>M().parse(r.title)?.key===key);
         // Re-read immediately before this click: the table could have changed between rows.
@@ -512,7 +527,7 @@ const bridgeState={};
       await pause(500);
       const final=inspect().summary;
       const checked=final.rows.filter(r=>r.checked).map(r=>M().parse(r.title)?.key);
-      if(shape(final)!==baseline || checked.length!==keys.size || final.selected!==keys.size || checked.some(k=>!keys.has(k))) throw Error('Final selection does not equal the requested set. Review DOAS before continuing.');
+      if(!final.targetVerified||final.targetProjectLine!==message.targetProjectLine||shape(final)!==baseline || checked.length!==keys.size || final.selected!==keys.size || checked.some(k=>!keys.has(k))) throw Error('Final selection does not equal the requested set. Review DOAS before continuing.');
       return {verified:true,selected:checked.length,log,targetProjectLine:final.targetProjectLine,snapshot:final};
     } catch(e) {return {verified:false,error:e.message,log};} finally {busy=false;}
   }
@@ -520,8 +535,9 @@ const bridgeState={};
 })();
 })(bridgeState,host.document,host.location);
 (function(window,document,location,globalThis,DrawingMatcher,bridgeState,host){
-// DOAS Drawing Matcher | v3.02 | 2026-10-18 | Codex
-// Purpose: Folder search, offline OCR, audit review, and verified selection workflow.
+// DOAS Drawing Matcher workspace | bookmark v1.03 | 2026-12-09
+// v1.03 - compact live header, no OCR workspace; extension v3.02 heritage below.
+// Purpose: PDF filename search, audit review and verified selection workflow.
 // Change log: v1.02 - Initial release.
 // v1.01 - Require Accept/Reject for line differences; bind decisions to current inputs and BOM.
 // v1.02 - Auto-start from a chosen folder or chosen files. Ask only when a project or line number
@@ -642,41 +658,40 @@ const bridgeState={};
 // v3.02 - Display Microsoft Edge as the verified compatible browser above the workspace title.
 // Bookmark v1.02 - Group detail PDFs under a mandatory parent PDF. Details remain in the audit but
 //         create no extra BOM selection and do not supply the parent revision or description.
-const VERSION='bookmark v1.02';
+const VERSION='bookmark v1.03';
 const $=id=>document.getElementById(id), M=DrawingMatcher;
 const setText=(id,text)=>{const el=$(id);if(el)el.textContent=text;};
 const setHidden=(id,on)=>{const el=$(id);if(el)el.hidden=on;};
-const tabId=Number(new URLSearchParams(location.search).get('tab'));
-let files=[],pictures=[],snapshot=null,report=null,selection=null,working=false,urls=[],groupDecisions={},autoSelection=false,sourceFolder='',fileRoute=false;
+let files=[],snapshot=null,report=null,selection=null,working=false,groupDecisions={},autoSelection=false,sourceFolder='',fileRoute=false;
 // What the folder picker actually returned. Only the .pdf files are used, but the totals are kept so the
 // pane can say how many files were there and how many were counted: a file that is not a PDF must be
 // visibly not counted, never silently dropped.
 let folderTotal=0,folderOthers=[];
-// Screenshot findings. ocrIgnored holds harmless page text. ocrDiscarded holds lines that still look
-// like drawing numbers but could not be read, which makes the extracted list incomplete. ocrResolved
 // stays null until the user either excludes those lines or confirms the missing numbers were added.
-let ocrIgnored=[],ocrDiscarded=[],ocrResolved=null;
 // Source project/line groups the user has decided on, keyed by the source group (for example
 // "001707-02") and declared with the other run state above. A group is approved once for every
 // drawing that shares it, or excluded as a whole. Approval is deliberately separate from skipping:
 // nothing is ever approved automatically, not even the largest group, and any group left unresolved
 // blocks the whole selection.
 const status=text=>{setText('status',text);};
-const showError=text=>{const el=$('error');if(el){el.textContent=text||'';el.hidden=!text;}};
-function renderOcrFindings(){
-  const host=$('ocrFindings');if(!host)return;
-  setHidden('ocrFindings',!(ocrDiscarded.length||ocrIgnored.length));
-  setHidden('ocrDiscardWrap',!ocrDiscarded.length);
-  setText('ocrDiscardList',ocrDiscarded.join('\n'));
-  setText('ocrDiscardNote',!ocrDiscarded.length?'':ocrResolved==='excluded'?'Excluded: you confirmed these lines are not drawing numbers. Matching ran again on the current list.':ocrResolved==='corrected'?'Confirmed: you checked the flagged lines against the screenshot. Matching ran again on the corrected list.':'These lines look like drawing numbers but could not be read, so the extracted list may be incomplete. Add the missing drawing numbers to the reference list, then confirm below that you checked the flagged lines against the screenshot. Editing the list on its own does not clear this block.');
-  for(const id of ['ocrNotDrawings','ocrAdded']){const el=$(id);if(el)el.disabled=!!ocrResolved;}
-  setHidden('ocrIgnoredWrap',!ocrIgnored.length);
-  setText('ocrIgnored',ocrIgnored.join('\n'));
+let auditAlarms=[],runtimeAlarm='';
+function showError(text){runtimeAlarm=text||'';renderAlarm();}
+function renderAlarm(){
+  const list=$('blockedList');list.replaceChildren();
+  const alarms=[...new Set([...auditAlarms,...(runtimeAlarm?[runtimeAlarm]:[])])];
+  setHidden('blocked',!alarms.length);
+  for(const alarm of alarms){const span=document.createElement('span');span.textContent=alarm;list.append(span);}
 }
-function clearOcrFindings(){ocrIgnored=[];ocrDiscarded=[];ocrResolved=null;renderOcrFindings();}
-function invalidate(){groupDecisions={};$('groupChoices').replaceChildren();setHidden('manual',true);renderBlockers([]);report=null;selection=null;$('approved').checked=false;$('approved').disabled=true;$('select').disabled=true;$('export').disabled=true;$('summary').replaceChildren();setText('quantity','');$('quantity').className='tiny';setText('tally','');setText('groupInfo','');$('results').innerHTML='<tr><td colspan="4">Inputs changed. Build a new report.</td></tr>';$('issues').replaceChildren();$('selectionLog').textContent='';status('Build a new report to review the current inputs.');}
-function lock(on){working=on;for(const id of ['folder','pdfFiles','images','scope','reference','reviewed','refresh','ocr']) $(id).disabled=on; if(!on)$('ocr').disabled=!pictures.length; $('select').disabled=on||!report?.canSelect||(!autoSelection&&!$('approved').checked);}
-async function run(fn){if(working)return;showError('');lock(true);try{await fn();}catch(e){showError(e.message);status(e.message);}finally{lock(false);}}
+function renderContext(sourceIds=[],target=''){
+  const el=$('projectContext');el.replaceChildren();
+  for(const [label,value] of [['Drawing project',sourceIds.join(', ')],['DOAS target',target]]){
+    if(!value)continue;const span=document.createElement('span'),b=document.createElement('b');b.textContent=value;span.append(label+' ',b);el.append(span);
+  }
+  el.hidden=!el.children.length;
+}
+function invalidate(){groupDecisions={};runtimeAlarm='';renderContext();$('groupChoices').replaceChildren();setHidden('manual',true);renderBlockers([]);report=null;selection=null;$('approved').checked=false;$('approved').disabled=true;$('select').disabled=true;$('export').disabled=true;$('summary').replaceChildren();setText('quantity','');$('quantity').className='tiny';setText('tally','');setText('groupInfo','');$('results').innerHTML='<tr><td colspan="4">Inputs changed. Build a new report.</td></tr>';$('issues').replaceChildren();$('selectionLog').textContent='';status('Build a new report to review the current inputs.');}
+function lock(on){working=on;for(const id of ['folder','pdfFiles','scope','reference','reviewed','refresh']) $(id).disabled=on; $('select').disabled=on||!report?.canSelect||(!autoSelection&&!$('approved').checked);}
+async function run(fn){if(working)return;lock(true);try{await fn();}catch(e){showError(e.message);status('Operation blocked');}finally{lock(false);}}
 async function bridge(action,extra={}) {
  if(host.closed)throw Error('The linked DOAS tab was closed. Reopen the bookmark from DOAS.');
  return await bridgeState.handle({action,...extra});
@@ -708,9 +723,6 @@ function useFiles(list,folder=''){
   // A PDF folder and screenshots are alternative sources, so choosing files clears the screenshot
   // side completely. Without this, a later "Read screenshots locally" click would replace the new
   // filename list with the previous, now stale, OCR text.
-  urls.forEach(URL.revokeObjectURL);urls=[];pictures=[];$('previews').replaceChildren();
-  $('images').value='';$('ocr').disabled=true;$('ocrStatus').textContent='';
-  clearOcrFindings();
   // Only the .pdf files are used. The totals are kept as well, because a folder normally holds more
   // than drawings and a count that silently ignores the rest cannot be checked against the folder
   // itself: "33 files in the folder · 30 PDFs · 3 other files not counted" is verifiable, "30 PDF files
@@ -736,6 +748,7 @@ function useFiles(list,folder=''){
 }
 async function readAndMatch(){
   invalidate();snapshot=null;
+  const source=M.groupEntries(M.reference($('reference').value,$('scope').value).entries).map(g=>g.sourceGroup);renderContext(source);status('Matching — reading DOAS BOM');
   if(fileRoute&&!files.length)throw Error('No PDFs found. Choose a PDF folder or choose PDF files.');
   snapshot=await bridge('scan');
   $('bomInfo').textContent=`${snapshot.project} · ${snapshot.rows.length} loaded rows · displayed ${snapshot.shown ?? '?'} of ${snapshot.total ?? '?'} · ${snapshot.selected ?? '?'} selected`;
@@ -743,89 +756,6 @@ async function readAndMatch(){
 }
 async function selectIfReady(){if(autoSelection&&report?.canSelect)await selectReport();}
 for(const id of ['folder','pdfFiles']) $(id).addEventListener('change',()=>run(async()=>{useFiles([...$(id).files]);await readAndMatch();}));
-function setPictures(list){
-  // Screenshots replace a PDF folder as the source, so the file side is cleared to avoid a stale mix.
-  autoSelection=false;fileRoute=false;sourceFolder='';files=[];folderTotal=0;folderOthers=[];
-  $('folder').value='';$('pdfFiles').value='';setText('folderPdfs','');
-  $('folderInfo').textContent='Screenshots are the source for this run. Choose a PDF folder or PDF files to switch back.';
-  urls.forEach(URL.revokeObjectURL);urls=[];pictures=list;$('previews').replaceChildren();
-  for(const file of pictures){const img=document.createElement('img');img.src=URL.createObjectURL(file);urls.push(img.src);img.alt=file.name||'Pasted screenshot';$('previews').append(img);}
-  // Loading different screenshots does NOT clear the findings. They describe the reference list that
-  // is still in the box, and that list is only replaced once a fresh read has succeeded, so clearing
-  // them here would drop the block while the incomplete list stayed selectable.
-  $('ocr').disabled=!pictures.length;$('ocrStatus').textContent=`${pictures.length} screenshot(s) ready. Reading them builds the reference list and runs the rest by itself.`;
-  $('reviewed').checked=false;invalidate();
-}
-$('images').addEventListener('change',()=>setPictures([...$('images').files]));
-// Screenshot paste is unavailable in the PDF-only bookmark release.
-$('ocr').addEventListener('click',()=>run(async()=>{
-  // The findings are deliberately NOT cleared here. They describe the reference list currently on
-  // screen, and that list is only replaced once a fresh extraction has succeeded. Clearing them up
-  // front meant a read that failed wiped the record of an incomplete list while the list itself
-  // stayed in the reference box, which left it selectable without the required confirmation.
-  invalidate();let worker;
-  try {
-    const local=p=>new URL('vendor/'+p,location.href).href;
-    worker=await Tesseract.createWorker('eng',1,{workerPath:local('worker.min.js'),corePath:local(''),langPath:local('').replace(/\/$/,''),workerBlobURL:false,logger:m=>{$('ocrStatus').textContent=`${m.status} ${Math.round((m.progress||0)*100)}%`;}});
-    const texts=[];
-    for(let i=0;i<pictures.length;i++){const result=await worker.recognize(pictures[i]);texts.push(result.data.text);}
-    // The extraction succeeded, so the list is about to be replaced and the previous findings no
-    // longer describe it.
-    clearOcrFindings();
-    // A screenshot carries headings, column labels and page numbers, but it also carries the drawing
-    // numbers themselves. Sort every non-empty line into three buckets: kept, noise, and lost
-    // identifiers. A line that still looks like a drawing number but did not parse means OCR damaged
-    // it, so the list would be silently incomplete. Noise on its own is harmless.
-    const kept=[],noise=[],lost=[];
-    for(const line of texts.join('\n').split(/\r?\n/)){
-      const text=line.trim();
-      if(!text)continue;
-      const scope=$('scope').value;
-      const one=M.reference(text,scope);
-      // Keep the identifier only: a screenshot line often carries a description after the drawing
-      // number, and matching never compares it. The raw line is still what the findings above judge,
-      // so a damaged number is classified exactly as before.
-      if(one.entries.length===1&&!one.invalid.length){kept.push(one.entries[0].key);continue;}
-      // The prefix has to reach the detector as well: with a prefix the screenshot's numbers are the
-      // shortened form, so a bare four-digit line is a shortened number whose revision was lost.
-      // Omitting it here meant such a line was written off as page text and the incomplete list could
-      // still be selected automatically.
-      if(M.looksLikeIdentifier(text,scope))lost.push(text);else noise.push(text);
-    }
-    ocrIgnored=noise;ocrDiscarded=lost;
-    if(!kept.length){
-      $('reference').value='';
-      renderRefCount();
-      $('ocrStatus').textContent=lost.length?`No usable identifier could be read, and ${lost.length} drawing-like line(s) were damaged: ${lost.slice(0,3).join(' | ')}${lost.length>3?' …':''}. Check the screenshot quality and the prefix field, or type the reference list by hand.`:'No usable identifiers were found in the extracted text. Check the screenshot quality and the prefix field, or type the reference list by hand.';
-      renderOcrFindings();
-      return;
-    }
-    $('reference').value=kept.join('\n');
-    renderRefCount();
-    if(lost.length){
-      // A drawing number was discarded, so the extracted list is incomplete and must never be
-      // selected by itself. The findings block carries the two ways to clear the block.
-      autoSelection=false;$('reviewed').checked=false;
-      $('ocrStatus').textContent=`Text extracted: ${kept.length} identifier(s) kept, but ${lost.length} drawing-like line(s) could not be read. The list may be incomplete, so it will not be selected until you resolve it below.`;
-    }else{
-      // The screenshot is the source, so the list counts as built and the chain runs without a click.
-      autoSelection=true;$('reviewed').checked=true;
-      const note=noise.length?` ${noise.length} other line(s) ignored: ${noise.slice(0,2).join(' | ')}${noise.length>2?' …':''}.`:'';
-      $('ocrStatus').textContent=`Text extracted: ${kept.length} identifier(s) kept.${note} Reading the DOAS BOM and building the report now.`;
-    }
-    renderOcrFindings();
-    await readAndMatch();
-  } finally {if(worker)await worker.terminate();}
-}));
-// Resolving the findings is an explicit act, and it re-runs the match so the corrected list is what
-// gets reported. Editing the reference list on its own never clears the block.
-const resolveOcr=mode=>run(async()=>{
-  ocrResolved=mode;renderOcrFindings();
-  setText('ocrStatus',mode==='excluded'?'Findings excluded. Matching again on the current list.':'Findings confirmed against the screenshot. Matching again on the corrected list.');
-  await readAndMatch();
-});
-$('ocrNotDrawings').addEventListener('click',()=>resolveOcr('excluded'));
-$('ocrAdded').addEventListener('click',()=>resolveOcr('corrected'));
 $('refresh').addEventListener('click',()=>run(readAndMatch));
 // One approval covers a whole source project/line group, so the decision is keyed by the group. The
 // fingerprint is the BOM snapshot the approval was given against: re-reading DOAS, or reading a
@@ -883,10 +813,17 @@ function audit(){
   // wording is the actionable one: a key already named as a duplicate PDF is not reported again as a
   // duplicated reference line.
   const duplicateRefs=ref.duplicates.filter(k=>!duplicatePdfs.includes(k));
+  const missingDetailPdfs=files.length?hierarchy.details.filter(d=>!pdfRows.some(p=>p.parsed?.key===d.key)):[];
   // The target project/line is whatever the DOAS page proved. When it could not be verified there is
   // no target at all, so nothing can be mapped and selection stays blocked.
   const target={projectLine:snapshot?.targetProjectLine||'',verified:!!snapshot?.targetVerified,source:snapshot?.targetSource||'none',reason:snapshot?.targetReason||'',rowProjectLines:snapshot?.rowProjectLines||[]};
   const effectiveTarget=target.verified?target.projectLine:'';
+  const sourceProjects=[...new Set([...ref.entries.map(r=>r.projectLine),...pdfRows.filter(p=>p.parsed).map(p=>M.projectLine(p.parsed.key))])].sort();
+  renderContext(sourceProjects,effectiveTarget);
+  const mixedSource=sourceProjects.length>1?`Mixed drawing projects: ${sourceProjects.join(', ')}. Choose drawings from one project only.`:'';
+  const physicalHierarchy=M.collapseDetails(pdfRows.filter(p=>p.parsed).map(p=>p.parsed));
+  const physicalConflicts=physicalHierarchy.errors.filter(e=>e.reason==='conflicting-parent-revisions'&&new Set(e.parents).size>1);
+  const missingActualParents=hierarchy.groups.filter(g=>g.details.length&&!pdfRows.some(p=>p.parsed?.key===g.parent.key)).map(g=>g.parent.key);
   const resolution=M.resolveGroups(bomRef.entries,snapshot?.rows||[],groupDecisions,effectiveTarget,snapshot?.fingerprint||'');
   const pdfMatches=M.compare(bomRef.entries,normalizedPdfs);
   const groups=M.groupEntries(bomRef.entries);
@@ -913,16 +850,20 @@ function audit(){
   const requested=rows.filter(r=>!r.excluded);
   // The BOM identifiers the request is actually about. Shared by the issue list and the visible
   // blocker block below, so both agree on what was asked for.
-  const wanted=new Set(requested.map(r=>r.targetKey));
+  const wanted=new Set(requested.map(r=>r.state==='unresolved'&&effectiveTarget?M.retarget(r.key,effectiveTarget):r.targetKey));
   const unresolvedGroups=groups.filter(g=>groupDecisionState(g.sourceGroup,effectiveTarget)==='unresolved');
   const excludedGroups=groups.filter(g=>groupDecisionState(g.sourceGroup,effectiveTarget)==='excluded');
   const issues=[...resolution.errors];
-  const missingParents=hierarchy.errors.filter(e=>e.reason==='missing-parent');
-  const conflictingParents=hierarchy.errors.filter(e=>e.reason==='conflicting-parent-revisions');
-  if(missingParents.length)issues.push(`${missingParents.length} detail drawing(s) have no parent PDF: ${missingParents.map(e=>M.shortKey(e.detail)).join(', ')}. Add the parent PDF so its revision and description can be verified.`);
-  if(conflictingParents.length)issues.push(`${conflictingParents.length} detail drawing(s) match more than one parent revision: ${conflictingParents.map(e=>`${M.shortKey(e.detail)} (${e.parents.map(M.shortKey).join(', ')})`).join(' | ')}. Keep one parent revision only.`);
+  if(mixedSource&&!issues.includes(mixedSource))issues.push(mixedSource);
+  for(const key of missingActualParents)issues.push(`Parent PDF missing: ${key}. Add the parent PDF and refresh.`);
+  const missingParents=[...new Map([...hierarchy.errors,...physicalHierarchy.errors].filter(e=>e.reason==='missing-parent').map(e=>[e.parentBase,e])).values()];
+  const conflictingParents=[...new Map([...hierarchy.errors.filter(e=>e.reason==='conflicting-parent-revisions'),...physicalConflicts].map(e=>[e.parentBase,e])).values()];
+  for(const e of missingParents)issues.push(`Parent PDF missing: ${e.parentBase}. Add the parent PDF and refresh.`);
+  for(const e of conflictingParents)issues.push(`Conflicting parent revisions: ${e.parents.join(', ')}. Keep only the correct parent revision and refresh.`);
   if(!bomRef.entries.length)issues.push('No valid parent reference identifiers.');
   if(otherInvalid.length)issues.push(`Unrecognized reference lines: ${otherInvalid.map(i=>i.text).join(', ')}. Correct or remove them.`);
+  if(missingDetailPdfs.length)issues.push(`Detail PDF missing: ${missingDetailPdfs.map(d=>d.key).join(', ')}. Add the files and refresh.`);
+  if(invalidPdfs.length)issues.push(`Invalid PDF filenames: ${invalidPdfs.map(p=>p.title).join(', ')}. Restore full drawing filenames and refresh.`);
   if(duplicateRefs.length)issues.push(`Duplicate reference identifiers: ${duplicateRefs.join(', ')}. Remove duplicates before selecting.`);
   // The permitted target has to come from the page. Without it nothing can be mapped, so the whole
   // run stays blocked rather than falling back to a guess.
@@ -943,13 +884,14 @@ function audit(){
   if(duplicateRows.length)issues.push(`Duplicate DOAS rows for: ${duplicateRows.map(r=>r.targetKey).join(', ')}. Resolve them in DOAS, then read the BOM again.`);
   // An incomplete screenshot list is never selectable until the user resolves it. Setting
   // autoSelection to false is not enough on its own: the report must refuse to select as well.
-  if(ocrDiscarded.length&&!ocrResolved)issues.push(`${ocrDiscarded.length} line(s) in the screenshot look like drawing numbers but could not be read, so the reference list may be incomplete: ${ocrDiscarded.slice(0,5).join(' | ')}${ocrDiscarded.length>5?' …':''}. Add the missing drawing numbers to the list, or confirm those lines are not drawing numbers.`);
   if(rows.length&&!requested.length)issues.push('Every project / line group is excluded, so there is nothing left to select. Undo a group first.');
   if(!autoSelection&&!$('reviewed').checked)issues.push('Review the manually entered reference list and tick the source-check box.');
   if(snapshot){
     if(snapshot.shown!==snapshot.rows.length || snapshot.selected===null)issues.push('Displayed row coverage or selected count cannot be verified. Selection is blocked.');
     if(snapshot.selected!==snapshot.rows.filter(r=>r.checked).length)issues.push('DOAS has selections outside the loaded rows. Clear those in DOAS and read again.');
-    const extras=snapshot.rows.filter(r=>r.checked&&!wanted.has(M.parse(r.title)?.key));
+    const conflicts=snapshot.rows.filter(r=>r.checked&&M.projectLine(r.title)!==effectiveTarget);
+    const extras=snapshot.rows.filter(r=>r.checked&&!wanted.has(M.parse(r.title)?.key)&&!conflicts.includes(r));
+    if(conflicts.length)issues.push(`Checked row belongs to ${[...new Set(conflicts.map(r=>M.projectLine(r.title)||'unknown project'))].join(', ')}. Clear conflicting checkboxes before selecting for ${effectiveTarget||'the target project'}.`);
     if(extras.length)issues.push(`Unrelated selected rows: ${extras.map(r=>r.title||'(unknown identifier)').join(', ')}. Clear these in DOAS and read again.`);
     if(snapshot.rows.some(r=>wanted.has(M.parse(r.title)?.key)&&(r.disabled||r.ambiguous)))issues.push('A requested BOM row is disabled or has ambiguous controls.');
   }
@@ -990,34 +932,39 @@ function audit(){
   if(forbiddenOnly.length)blockers.push(`${plural(forbiddenOnly.length,'drawing')} exist${forbiddenOnly.length===1?'s':''} only under another project / line — ${list(forbiddenOnly.map(r=>M.shortKey(r.key)))}`);
   if(duplicateRows.length)blockers.push(`${plural(duplicateRows.length,'duplicate DOAS row')} — ${list(duplicateRows.map(r=>M.shortKey(r.targetKey)))}`);
   if(duplicateRefs.length)blockers.push(`${plural(duplicateRefs.length,'duplicated reference line')} — ${list(duplicateRefs.map(k=>M.shortKey(k)))}`);
-  if(missingParents.length)blockers.push(`${plural(missingParents.length,'detail drawing')} without its parent PDF — ${list(missingParents.map(e=>M.shortKey(e.detail)))}`);
-  if(conflictingParents.length)blockers.push(`${plural(conflictingParents.length,'detail drawing')} with conflicting parent revisions — ${list(conflictingParents.map(e=>M.shortKey(e.detail)))}`);
+  for(const e of missingParents)blockers.push(`Parent PDF missing: ${e.parentBase}. Add the parent PDF and refresh`);
+  for(const key of missingActualParents)blockers.push(`Parent PDF missing: ${key}. Add the parent PDF and refresh`);
+  for(const e of conflictingParents)blockers.push(`Conflicting parent revisions: ${e.parents.join(', ')}. Keep only the correct parent revision and refresh`);
+  if(mixedSource)blockers.push(mixedSource);
+  if(missingDetailPdfs.length)blockers.push(`Detail PDF missing: ${list(missingDetailPdfs.map(d=>d.key))}. Add the files and refresh`);
   // Descriptions (R4.5): the block names the drawing, and both texts are in the issue list and in the
   // report's Details column, so the short line stays readable and the evidence is still on screen.
   if(descDiffers.length)blockers.push(`${plural(descDiffers.length,'description')} differ${descDiffers.length===1?'s':''} from DOAS — ${list(descDiffers.map(r=>M.shortKey(r.key)))}`);
   if(descMissingSource.length)blockers.push(`${plural(descMissingSource.length,'filename')} without a description — ${list(descMissingSource.map(r=>M.shortKey(r.key)))}`);
   if(descMissingDoas.length)blockers.push(`${plural(descMissingDoas.length,'DOAS row')} without a description — ${list(descMissingDoas.map(r=>M.shortKey(r.targetKey)))}`);
   if(descUnreadable.length)blockers.push('exactly one same-row td.col-description could not be read, so descriptions cannot be compared');
-  if(otherInvalid.length)blockers.push(`${plural(otherInvalid.length,'reference line')} not recognised as a drawing number — ${list(otherInvalid.map(i=>i.text))}`);
+  if(otherInvalid.length)blockers.push(`${plural(otherInvalid.length,'reference line')} not recognised as a drawing number — ${list(otherInvalid.map(i=>i.text))}. Restore full drawing filenames and refresh`);
   // A file naming two drawings is listed by its own name, because that is what has to be renamed.
   if(ambiguousPdfs.length)blockers.push(`${plural(ambiguousPdfs.length,'PDF filename')} with more than one drawing value — ${list(ambiguousPdfs.map(p=>p.title))}`);
   if(!bomRef.entries.length&&!ref.invalid.length)blockers.push('the reference list has no parent drawing');
-  if(ocrDiscarded.length&&!ocrResolved)blockers.push(`${plural(ocrDiscarded.length,'screenshot line')} look like drawing numbers but could not be read — ${list(ocrDiscarded)}`);
   if(rows.length&&!requested.length)blockers.push('every project / line group is excluded, so there is nothing left to select');
   if(!autoSelection&&!$('reviewed').checked)blockers.push('the reference list is not confirmed — tick the source-check box beside it');
-  for(const e of resolution.errors)blockers.push(e.replace(/\.$/,''));
+  for(const e of resolution.errors)if(!blockers.includes(e))blockers.push(e);
+  if(invalidPdfs.length&&!otherInvalid.length&&!ambiguousPdfs.length)blockers.push(`Invalid PDF filenames: ${list(invalidPdfs.map(p=>p.title))}. Restore full filenames and refresh`);
   if(snapshot){
     if(snapshot.shown!==snapshot.rows.length||snapshot.selected===null)blockers.push('the loaded DOAS rows do not cover the whole table, so the selection cannot be verified');
     if(snapshot.selected!==snapshot.rows.filter(r=>r.checked).length)blockers.push('DOAS has selections outside the loaded rows');
-    const extras=snapshot.rows.filter(r=>r.checked&&!wanted.has(M.parse(r.title)?.key));
+    const conflicts=snapshot.rows.filter(r=>r.checked&&M.projectLine(r.title)!==effectiveTarget);
+    const extras=snapshot.rows.filter(r=>r.checked&&!wanted.has(M.parse(r.title)?.key)&&!conflicts.includes(r));
+    if(conflicts.length)blockers.push(`Checked row belongs to ${[...new Set(conflicts.map(r=>M.projectLine(r.title)||'unknown project'))].join(', ')}. Clear conflicting checkboxes before selecting for ${effectiveTarget||'the target project'}`);
     if(extras.length)blockers.push(`${plural(extras.length,'unrelated selected row')} in DOAS — ${list(extras.map(r=>M.shortKey(M.parse(r.title)?.key||r.title)))}`);
     if(snapshot.rows.some(r=>wanted.has(M.parse(r.title)?.key)&&(r.disabled||r.ambiguous)))blockers.push('a requested BOM row is disabled or has ambiguous controls');
   }
   if(files.length&&pdfProblems.length){
     const pdfMissing=pdfProblems.filter(r=>r.pdf!=='Duplicate');
     if(pdfMissing.length)blockers.push(`${plural(pdfMissing.length,'drawing')} without exactly one PDF — ${list(pdfMissing.map(r=>M.shortKey(r.key)))}`);
-    if(duplicatePdfs.length)blockers.push(`${plural(duplicatePdfs.length,'drawing number')} with more than one PDF — ${list(duplicatePdfs.map(M.shortKey))}`);
-  }
+    }
+  if(duplicatePdfs.length)blockers.push(`${plural(duplicatePdfs.length,'drawing number')} with more than one PDF — ${list(duplicatePdfs.map(M.shortKey))}. Keep one file per identifier`);
   const unused=pdfRows.filter(p=>!ref.entries.some(r=>r.key===p.parsed?.key));
   // Every file that is not used is listed, including the ones that are not PDFs at all. "Not used" and
   // "not there" are different states, and a file that vanishes without a line cannot be checked.
@@ -1028,6 +975,7 @@ function audit(){
   report={
     version:VERSION,time:new Date().toISOString(),sourceFolder,automatic:autoSelection,scope:$('scope').value,sourceText:$('reference').value,
     reference:ref,rows,issues,
+    drawingFiles:pdfRows.map(p=>({filename:p.title,relativePath:p.path,identifier:p.parsed?.key||null,base:p.parsed?.base||null,parentBase:p.parsed?.parentBase||null,revision:p.parsed?.revision||null,detailNumber:p.parsed?.detailNumber||null,description:p.description,reason:p.detail.ok?null:p.detail.reason})),
     hierarchy:{parents:hierarchy.entries.map(e=>e.key),details:hierarchy.details.map(e=>e.key),groups:hierarchy.groups.map(g=>({parent:g.parent.key,details:g.details.map(d=>d.key)})),errors:hierarchy.errors},
     // The short, visible form of the same reasons: one line per blocker, shown in the pane. Recorded
     // in the audit as well, so an exported report says plainly why nothing was selected.
@@ -1049,7 +997,6 @@ function audit(){
     })),
     excludedGroups:excludedGroups.map(g=>g.sourceGroup),
     groupDecisions:JSON.parse(JSON.stringify(groupDecisions)),
-    ocrIgnored:[...ocrIgnored],ocrDiscarded:[...ocrDiscarded],ocrResolved,
     canSelect:issues.length===0&&unresolvedGroups.length===0&&requested.length>0,
     // The quantity check. `counts` is what the pane renders and the numbers that have to agree;
     // `folder` records what the picker actually returned, so an exported audit shows what was counted
@@ -1087,15 +1034,15 @@ function audit(){
   // The original filename and description of each requested drawing, so a group can list its drawings
   // recognisably even though the reference list carries identifiers only (R4.6: the description stays
   // under View drawings even when the compact display drops it).
-  const pdfInfo=new Map(pdfRows.filter(p=>p.parsed).map(p=>[p.parsed.key,{title:p.title,description:p.description}]));
+  const pdfInfo=new Map(pdfRows.filter(p=>p.parsed).map(p=>[p.parsed.key,{title:p.title,description:p.description,path:p.path}]));
   for(const h of hierarchy.groups){
     const parent=pdfInfo.get(h.parent.key);
     if(parent)parent.details=h.details.map(d=>({key:d.key,...(pdfInfo.get(d.key)||{description:d.description,title:d.source})}));
   }
-  renderGroups(groups,target,pdfInfo);
+  renderGroups(groups,target,pdfInfo,!!mixedSource);
   // The visible reason a run cannot select. Rendered here, in the pane, and never inside Details: a
   // block the user cannot see is indistinguishable from nothing happening at all.
-  renderBlockers(blockers);
+  runtimeAlarm='';renderBlockers(blockers);
   // The approval checkbox and the Select button appear only when a manual decision is actually
   // required. On the folder and screenshot routes the run selects by itself once every group is
   // settled, so showing them there was noise.
@@ -1104,7 +1051,7 @@ function audit(){
   // The panel below already carries the count, the per-group state and the note that the run
   // continues once a mapping is approved, so the status line reports the outcome only. When the run is
   // blocked, the reason is in the block directly below this line and is not restated here.
-  const headline=unresolvedGroups.length?'Report ready. Selection waits on the mapping decision below.'
+  const headline=blockers.length?'Review required':unresolvedGroups.length?'Awaiting mapping approval'
     :report.canSelect?(autoSelection?'All requested items match. Selecting the BOM rows…':'All requested items match. Approve the manual reference to select.')
     :blockers.length?'Report ready. Nothing was selected.'
     :'Report ready. Resolve the listed issues before selecting in DOAS.';
@@ -1120,13 +1067,7 @@ const noun=n=>`${n} ${n===1?'drawing':'drawings'}`;
 // The visible block. Deliberately outside the Details disclosure: the reason a run cannot select is
 // the single most important thing on the page when it happens, and hiding it is what made a correct
 // refusal look like nothing happening at all.
-function renderBlockers(blockers){
-  const list=$('blockedList');list.replaceChildren();
-  setHidden('blocked',!blockers.length);
-  if(!blockers.length)return;
-  $('blockedHead').textContent=blockers.length===1?'Selection blocked':`Selection blocked — ${blockers.length} reasons`;
-  for(const b of blockers){const span=document.createElement('span');span.textContent=b+'.';list.append(span);}
-}
+function renderBlockers(blockers){auditAlarms=[...new Set(blockers.map(b=>b.replace(/\.$/,'')+'.'))];renderAlarm();}
 // The count row: the first check, and the numbers that have to agree. "Selected" is the figure DOAS
 // itself confirmed, so it reads "—" until the bridge has verified the live table. A matched count is not
 // a selection, and showing one as the other would overstate what actually happened in DOAS.
@@ -1203,7 +1144,7 @@ function renderTally(){
     `Selected in DOAS ${actual===null?'—':actual}`
   ].join(' · ');
 }
-function renderGroups(groups,target,pdfInfo=new Map()){
+function renderGroups(groups,target,pdfInfo=new Map(),mixedSource=false){
   const host=$('groupChoices');host.replaceChildren();
   if(!groups.length)return;
   const effectiveTarget=target.verified?target.projectLine:'';
@@ -1239,12 +1180,12 @@ function renderGroups(groups,target,pdfInfo=new Map()){
     sub.textContent=stateText?`${bomItems} · ${stateText}`:bomItems;
     box.append(sub);
     const actions=document.createElement('div');actions.className='actions';
-    if(state==='unresolved'&&target.verified){
+    if(state==='unresolved'&&target.verified&&!mixedSource){
       const approve=document.createElement('button');approve.className='primary';approve.textContent='Approve mapping';
       approve.addEventListener('click',()=>run(async()=>{approveGroup(g.sourceGroup,target.projectLine);audit();await selectIfReady();}));
       actions.append(approve);
     }
-    if(state==='unresolved'||state==='exact'){
+    if(!mixedSource&&(state==='unresolved'||state==='exact')){
       const exclude=document.createElement('button');exclude.textContent='Exclude group';
       exclude.addEventListener('click',()=>run(async()=>{excludeGroup(g.sourceGroup);audit();await selectIfReady();}));
       actions.append(exclude);
@@ -1266,7 +1207,7 @@ function renderGroups(groups,target,pdfInfo=new Map()){
       const info=pdfInfo.get(f.key);
       const description=(info?info.description:f.description)||'(no description)';
       const parent=info?`${f.key}  —  ${description}  —  ${info.title}`:`${f.key}  —  ${description}`;
-      const detailLines=(info?.details||[]).map(d=>`  ↳ DETAIL ${d.key}  —  ${d.description||'(no description)'}  —  ${d.title}`);
+      const detailLines=(info?.details||[]).map(d=>`  ↳ DETAIL ${d.key}  —  ${d.description||'(no description)'}  —  ${d.path||d.title}`);
       return [parent,...detailLines];
     }).join('\n');
     details.append(summary,list);box.append(details);
@@ -1310,24 +1251,25 @@ async function selectReport(){
   // The verified target, the group approvals AND the approved description of every row travel with the
   // request, so the bridge can re-read and re-compare the description on the live page before it clicks
   // anything (R4.7).
-  selection=await bridge('select',{fingerprint:current.bom.fingerprint,targetProjectLine:current.target.projectLine,sourceKeys:chosen.map(r=>r.key),keys:chosen.map(r=>r.targetKey),descriptions:Object.fromEntries(chosen.map(r=>[r.targetKey,r.pdfDescription||''])),groupDecisions:current.groupDecisions});
+  try {selection=await bridge('select',{fingerprint:current.bom.fingerprint,targetProjectLine:current.target.projectLine,sourceKeys:chosen.map(r=>r.key),keys:chosen.map(r=>r.targetKey),descriptions:Object.fromEntries(chosen.map(r=>[r.targetKey,r.pdfDescription||''])),groupDecisions:current.groupDecisions});}catch(e){selection={verified:false,error:e.message,log:[]};}
   $('selectionLog').textContent=selection.log.map(r=>`${r.time}  ${r.result}: ${r.sourceKey} → ${r.key}`).join('\n');
   // The count row is re-rendered from the VERIFIED figure, so "Selected" is what DOAS confirmed rather
   // than the number that merely matched. On a partial failure it stays "—" and the line says how far
   // the run got, because a half-finished selection is not a quantity.
   if(report?.counts)report.counts.actualSelections=selection?.verified?selection.selected:null;
   renderCounts();renderQuantity();renderTally();
-  if(!selection.verified)throw Error(`${selection.error} ${selection.log.length} rows were verified before stopping. Export the audit and review DOAS.`);
+  if(!selection.verified){groupDecisions={};$('groupChoices').replaceChildren();renderContext(M.groupEntries(current.reference.entries).map(g=>g.sourceGroup));throw Error(`${selection.error} ${selection.log.length} rows verified before stopping. Export audit, review DOAS and refresh for a new approval.`);}
   status(`Verified: exactly ${selection.selected} requested BOM rows selected. Review quantities and suppliers in DOAS before creating the RFQ.`);
 }
 $('select').addEventListener('click',()=>run(selectReport));
 $('export').addEventListener('click',()=>{
   if(!report)return;const blob=new Blob([JSON.stringify({...report,selection},null,2)],{type:'application/json'}),u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download='DOAS_Drawing_Audit_'+new Date().toISOString().replace(/[:.]/g,'-')+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000);
 });
-if(!tabId){$('bomInfo').textContent='Folder search and OCR are available. For DOAS selection, open DOAS and click the extension toolbar button.';}
+$('bomInfo').textContent='Choose PDF files or a folder, or enter a manual reference list. Refresh reads the linked DOAS tab.';
 // The list is empty on load, and the heading says so rather than showing nothing.
 renderRefCount();
+if(typeof ResizeObserver!=='undefined')new ResizeObserver(()=>document.documentElement.style.setProperty('--live-header-height',`${$('liveHeader').getBoundingClientRect().height}px`)).observe($('liveHeader'));
 
 })(ui,ui.document,host.location,ui,bridgeState.DrawingMatcher,bridgeState,host);
-host.__doasBookmarkRelease='v1.02';
+host.__doasBookmarkRelease='v1.03';
 })();
