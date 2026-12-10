@@ -1,3 +1,3 @@
-# Bookmark privacy notice — v1.03 (2026-12-09)
+# Bookmark privacy notice — v1.04 (2026-12-10)
 
 The bookmark downloads JavaScript from GitHub Pages and runs it in the DOAS browser tab and its linked popup. GitHub receives the script request; DOAS receives normal checkbox interactions. Matching uses selected PDF filenames, relative paths and loaded BOM rows, not PDF page contents. No OCR, analytics or explicit upload of drawing or BOM data is implemented. Audit JSON is downloaded only on request and may contain confidential paths and BOM information. Original files are not modified. Close the workspace to clear its working state. The version-pinned bookmark verifies the downloaded script against its embedded SHA-256 integrity value. Legacy bookmarks use the mutable compatibility path. Live browser/CSP and organizational approval are pending. The root privacy policy is retained for historical extension users.
